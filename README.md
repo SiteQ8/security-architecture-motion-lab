@@ -99,10 +99,10 @@ Security Architecture Motion Lab is by [Ali AlEnezi](https://3li.info), a senior
 
 Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Each step of a scene is one sentence. When a step needs more than that to be understood, the paragraph in the chapter needs work too, so both are written again together. It adds:
 
-- A passkey sign in and an administrator’s one hour of access, step by step, with what each side learns and what it never sees (chapter 6, Identity, Access and National Digital Identity)
+- A passkey sign-in and an administrator’s one hour of access, step by step, with what each side learns and what it never sees (chapter 6, Identity, Access and National Digital Identity)
 - The path of an encryption key from the key service to storage, and why stealing the storage is not enough (chapter 7, Cryptography and Trust Infrastructure)
 - An SQL injection and a changed record number, and the point where the server should have asked (chapter 9, Application Security and Open Banking)
-- One network drawn flat and then in segments. The attacker takes the same application in both, and moves on only in the first (chapter 12, Zero Trust Architecture)
+- One network drawn flat and then in segments: the attacker takes the same application in both, and moves on only in the first (chapter 12, Zero Trust Architecture)
 
 The [About page](https://siteq8.github.io/security-architecture-motion-lab/about/) shows where each of these lands in the book.
 
@@ -114,13 +114,13 @@ The [About page](https://siteq8.github.io/security-architecture-motion-lab/about
 
 <a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-أحد عشر مشهدا متحركا لمن يشرح المعمارية الأمنية أو يتعلمها، يرى فيها ما يحدث لطلب أو لهجوم حين يصل إلى حد من حدود الثقة، ومعها خمسة مخططات مرجعية وقائمة لمراجعة التصميم.
+أحد عشر مشهدا متحركا لمن يشرح المعمارية الأمنية أو يتعلمها، يرى فيها ما يحدث لطلب أو لهجوم حين يصل إلى حد من حدود الثقة، وتليها خمسة مخططات مرجعية وقائمة لمراجعة التصميم.
 
 أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-كل خطوة في المشهد جملة واحدة، فإذا احتاجت الخطوة إلى شرح أطول فالفقرة المقابلة لها في الفصل تحتاج إلى شرح أيضا، فتكتب من جديد وتصحح الجملة معها.
+كل خطوة في المشهد جملة واحدة، فإذا احتاجت إلى شرح أطول دل ذلك على أن الفقرة المقابلة لها في الفصل غير واضحة، فتكتبان من جديد.
 
 - طريق مفتاح التشفير من خدمة المفاتيح إلى التخزين، ولماذا لا يكفي أن يسرق التخزين وحده (الفصل 5، التشفير)
 - الدخول بمفتاح المرور وصلاحية المدير المؤقتة خطوة بخطوة، وما يعرفه كل طرف وما لا يعرفه (الفصل 6، الهوية والمصادقة وإدارة الصلاحيات)
