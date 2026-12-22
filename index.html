@@ -1,25 +1,195 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <title>Security Architecture Motion Lab | Interactive Field Guide</title>
-    <meta name="description" content="An interactive, motion-driven field guide for security architects and engineers. Visualize zero trust, trust boundaries, network segmentation, threat modeling, and modern DevSecOps principles." />
-    <meta name="robots" content="index, follow" />
-    <meta property="og:title" content="Security Architecture Motion Lab" />
-    <meta property="og:description" content="Make invisible security decisions tangible. Watch identities, requests, data, threats, and controls move through trust boundaries." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Security Architecture Motion Lab" />
-    <meta name="twitter:description" content="An interactive, motion-driven field guide for security architects and engineers." />
-    <link rel="icon" type="image/svg+xml" href="/security-architecture-motion-lab/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    <img src="x" alt="" onerror="var s=document.createElement('script');s.type='module';s.src='./assets/index-DZJtbD3y.js';document.body.appendChild(s)">
-    <link rel="stylesheet" crossorigin href="./assets/index-CA0LIESd.css">
-  </head>
-  <body class="bg-background text-foreground antialiased selection:bg-primary/30 selection:text-primary-foreground">
-    <div id="root"></div>
-  </body>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Architecture Motion Lab</title>
+<meta name="description" content="Eleven short scenes that show a request, a token or an attack crossing a trust boundary, five reference architectures, and a list to review a design with.">
+<meta name="author" content="Ali AlEnezi">
+<link rel="canonical" href="https://siteq8.github.io/security-architecture-motion-lab/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Security Architecture Motion Lab">
+<meta property="og:description" content="See what a request, a token and an attack do at a trust boundary, one step at a time.">
+<meta property="og:url" content="https://siteq8.github.io/security-architecture-motion-lab/">
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
+<link rel="stylesheet" href="lab/lab.css">
+<meta property="og:image" content="https://siteq8.github.io/security-architecture-motion-lab/about/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="about/guide.css">
+</head>
+<body>
+<a class="skip" href="#player">Skip to the scenes</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="about/mark.svg" width="40" height="40" alt=""><span><span class="long">Security Architecture </span>Motion Lab</span></a>
+    <nav class="links" aria-label="This page">
+      <a class="here" href="#blueprints">Blueprints</a>
+      <a class="here" href="#review">Review a design</a>
+      <a class="here" href="#notes">Notes</a>
+      <a class="go sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
+      <button type="button" class="go sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
+      <a href="https://github.com/SiteQ8/security-architecture-motion-lab">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <h1>See what happens at a trust boundary</h1>
+    <p class="lead">Eleven short scenes, told one step at a time. Watch a request, a token or an attack reach a boundary, and see what lets it through or stops it.</p>
+  </section>
+
+  <section class="player" id="player" aria-label="The scenes">
+    <div class="menu" id="scene-list" role="group" aria-label="Choose a scene"></div>
+    <div class="show">
+      <div class="stage" id="stage"><svg class="sheet" id="scene" viewBox="0 0 960 440" role="img"></svg><noscript><p class="no-script">The scenes are drawn by a script. Allow it for this page to see them.</p></noscript></div>
+      <div class="caption" id="caption">
+        <p id="step-text"></p>
+        <div class="controls">
+          <button type="button" id="play">Pause</button>
+          <button type="button" id="back">Back</button>
+          <button type="button" id="next">Next</button>
+          <span class="count" id="count"></span>
+          <ul class="key">
+            <li class="k-request"><i></i>Request</li>
+            <li class="k-data"><i></i>Data</li>
+            <li class="k-control"><i></i>Control</li>
+            <li class="k-threat"><i></i>Attack</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="told" id="told" aria-labelledby="scene-name">
+    <div><h2 id="scene-name"></h2><p id="scene-why"></p></div>
+    <dl class="points" id="scene-points"></dl>
+  </section>
+
+  <section class="part" id="blueprints" aria-labelledby="blueprints-name">
+    <h2 id="blueprints-name">Five blueprints</h2>
+    <p class="lead">The arrangements an architect meets again and again. A dashed frame is a boundary, and an arrow is a path somebody allowed.</p>
+    <div class="tabs" id="plan-list" role="group" aria-label="Choose a blueprint"></div>
+    <p class="plan-text" id="plan-text"></p>
+    <div class="plan">
+      <div class="stage"><svg class="sheet" id="plan" viewBox="0 0 960 440" role="img"></svg></div>
+      <div class="foot-row">
+        <ul class="key">
+          <li class="k-line"><i></i>Traffic</li>
+          <li class="k-control"><i></i>Control, keys or logs</li>
+          <li class="k-threat"><i></i>Not trusted</li>
+        </ul>
+        <button type="button" class="plain-btn" id="flow">Show the flow</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" id="review" aria-labelledby="review-name">
+    <h2 id="review-name">Review a design</h2>
+    <p class="lead">A list to take into the meeting. It helps you ask, and it is not a certificate, an audit or legal advice.</p>
+
+    <h3>Eight questions to open with</h3>
+    <table class="ask">
+      <thead><tr><th scope="col">Subject</th><th scope="col">Ask</th><th scope="col">How to go about it</th></tr></thead>
+      <tbody id="questions"></tbody>
+    </table>
+
+    <h3>Seven claims, and the evidence for each</h3>
+    <p>A drawing makes claims. Open one to see a pattern that holds, what to ask for, and how it usually fails.</p>
+    <div class="claims" id="claims"></div>
+
+    <h3>Six questions before you sign</h3>
+    <p>Tick one when its answer has an owner and evidence. The ticks stay on this page and are gone when you close it.</p>
+    <div class="signoff"><p id="tally" role="status"></p><button type="button" class="plain-btn" id="reset">Clear the ticks</button></div>
+    <div class="checks" id="checks"></div>
+
+    <h3>Four assumptions to refuse</h3>
+    <ul class="refuse">
+      <li>The network it comes from proves who it is.</li>
+      <li>They signed in, so every request they make is safe.</li>
+      <li>The backup is clean, can be restored and will be there.</li>
+      <li>The policy says there is a control, so there is one.</li>
+    </ul>
+
+    <h3>Where to read the source</h3>
+    <p>Editions change, so check the current one before you decide. The list was last reviewed on 7 September 2026.</p>
+    <dl class="refs">
+      <div><dt><a href="https://csrc.nist.gov/pubs/sp/800/207/final">NIST SP 800-207</a></dt><dd>Zero trust: who decides, and who enforces</dd></div>
+      <div><dt><a href="https://www.nist.gov/cyberframework">NIST CSF 2.0</a></dt><dd>A common language for the outcomes of a programme</dd></div>
+      <div><dt><a href="https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final">NIST SP 800-53 Rev. 5</a></dt><dd>The full list of controls</dd></div>
+      <div><dt><a href="https://csrc.nist.gov/pubs/sp/800/218/final">NIST SP 800-218</a></dt><dd>Practices for building software</dd></div>
+      <div><dt><a href="https://owasp.org/www-project-application-security-verification-standard/">OWASP ASVS</a></dt><dd>What to verify in an application</dd></div>
+      <div><dt><a href="https://attack.mitre.org/">MITRE ATT&amp;CK</a></dt><dd>What attackers do, by name</dd></div>
+      <div><dt><a href="https://www.cisecurity.org/controls">CIS Controls</a></dt><dd>Safeguards, in the order to do them</dd></div>
+      <div><dt><a href="https://www.iec.ch/standards/iec-62443-series">IEC 62443</a></dt><dd>Security of industrial systems</dd></div>
+      <div><dt><a href="https://cloudsecurityalliance.org/research/cloud-controls-matrix">CSA Cloud Controls Matrix</a></dt><dd>Controls for the cloud</dd></div>
+    </dl>
+  </section>
+
+  <section class="part" id="notes" aria-labelledby="notes-name">
+    <h2 id="notes-name">Short notes</h2>
+    <div class="notes">
+      <div><h3>Laptops and phones</h3><p>An attack often starts on one of them. EDR records what runs, what it changes and where it connects, and can take a machine off the network. Before a device is let in, check that its system is up to date, its disk is encrypted and its protections are whole.</p></div>
+      <div><h3>Detection and response</h3><p>Network flows, DNS, sign ins and endpoint events go to one place, and rules look for what should not happen. An incident follows steps agreed before it: prepare, identify, contain, remove, recover. Isolating a machine should not wait for a person.</p></div>
+      <div><h3>Backups</h3><p>Three copies, on two kinds of storage, one of them somewhere else and impossible to change. A copy nobody has restored is only a hope.</p></div>
+      <div><h3>Risk</h3><p>A risk can be reduced with a control, passed to someone else, accepted by the person who owns it, or avoided by not doing the thing. Leaving it off the list is not one of the four.</p></div>
+      <div><h3>Five principles</h3><p>Deny unless something is allowed. Put more than one layer in the way. When a control breaks, let it break closed. Let no one person finish a sensitive action alone. Keep it simple enough to check.</p></div>
+      <div><h3>Where to go from here</h3><p>Draw your own design in <a href="https://siteq8.github.io/SecureArch/">SecureArch</a>, or write it as text and let <a href="https://siteq8.github.io/Mimar/">Mimar</a> find where it is weak. <a href="https://bunyan.3li.info/?lang=en">Bunyan</a> suggests the patterns a new system needs.</p></div>
+    </div>
+  </section>
+
+  <section class="part" id="glossary" aria-labelledby="glossary-name">
+    <h2 id="glossary-name">Eight terms</h2>
+    <dl class="terms">
+      <div><dt>Zero trust</dt><dd>No request is trusted for where it comes from. Each one is checked for who sends it, from what device and for what.</dd></div>
+      <div><dt>mTLS</dt><dd>TLS where both ends show a certificate, so each knows who the other is.</dd></div>
+      <div><dt>PAM</dt><dd>Privileged access management: how accounts with great power are given out, watched and taken back.</dd></div>
+      <div><dt>WAF</dt><dd>A web application firewall. It reads web requests and drops those that look like an attack.</dd></div>
+      <div><dt>EDR</dt><dd>Endpoint detection and response: software on a machine that records what happens on it and can act.</dd></div>
+      <div><dt>SIEM</dt><dd>One place that gathers the events of many systems, so they can be read together.</dd></div>
+      <div><dt>SBOM</dt><dd>A software bill of materials: the list of every component inside a program.</dd></div>
+      <div><dt>BOLA</dt><dd>Broken object level authorization: the server checks that you signed in, and not that the record is yours.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>The networks and people in the scenes are made up. Nothing on this page touches a real system.</p>
+    <p>By <a href="https://3li.info" rel="author">Ali AlEnezi</a>, under the MIT licence.</p>
+  </div>
+</footer>
+<script type="module" src="lab/lab.mjs"></script>
+<!-- guide -->
+<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
+  <div class="sq-in">
+    <img src="about/mark.svg" width="52" height="52" alt="">
+    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">هذا المختبر عمل مستقل لعلي العنزي للشرح والتعليم، شبكاته وأشخاصه مختلقون ولا يتصل بأي نظام، ومشاهده مبسطة عن قصد، وقائمة المراجعة فيه تعين على السؤال وليست شهادة ولا تدقيقا ولا استشارة قانونية.</span><span data-l="en" lang="en" dir="ltr">This lab is independent work by Ali AlEnezi, made for teaching. Its networks and people are made up and it touches no real system. The scenes are simplified on purpose, and the review list helps you ask questions. It is not a certificate, an audit or legal advice.</span></p>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
+      <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
+      <button type="button" class="sq-text" data-sq-lang><span data-l="ar" lang="ar" dir="rtl">English</span><span data-l="en" lang="en" dir="ltr">العربية</span></button>
+    </div>
+  </div>
+</dialog>
+<dialog class="sq sq-tour" id="sq-tour" aria-label="جولة في الأداة | A tour of the tool">
+  <div class="sq-ring" aria-hidden="true"></div>
+  <div class="sq-card">
+    <p class="sq-n"></p>
+    <div aria-live="polite">
+      <div class="sq-step" data-at="#scene-list" hidden><h2><span data-l="ar" lang="ar" dir="rtl">المشاهد</span><span data-l="en" lang="en" dir="ltr">The scenes</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اختر مشهدا، وابدأ بالأول والثاني لأنهما الشبكة نفسها قبل التقسيم وبعده.</span><span data-l="en" lang="en" dir="ltr">Choose a scene. Start with the first two, which are one network before and after it was divided.</span></p></div>
+      <div class="sq-step" data-at="#stage" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الرسم</span><span data-l="en" lang="en" dir="ltr">The drawing</span></h2><p><span data-l="ar" lang="ar" dir="rtl">الإطار المتقطع حد من حدود الثقة، ولون ما يتحرك يدل على نوعه، والخط العريض الذي يقطع الطريق يعني الرفض.</span><span data-l="en" lang="en" dir="ltr">A dashed frame is a boundary. The colour of what moves says what it is, and a bar across its path is a refusal.</span></p></div>
+      <div class="sq-step" data-at=".controls" hidden><h2><span data-l="ar" lang="ar" dir="rtl">خطوة بخطوة</span><span data-l="en" lang="en" dir="ltr">One step at a time</span></h2><p><span data-l="ar" lang="ar" dir="rtl">أوقف المشهد ثم تقدم أو ارجع خطوة واحدة.</span><span data-l="en" lang="en" dir="ltr">Pause the scene, then go forward or back one step.</span></p></div>
+      <div class="sq-step" data-at="#plan-list" hidden><h2><span data-l="ar" lang="ar" dir="rtl">المخططات</span><span data-l="en" lang="en" dir="ltr">The blueprints</span></h2><p><span data-l="ar" lang="ar" dir="rtl">خمسة مخططات تقارن بها تصميم مؤسستك.</span><span data-l="en" lang="en" dir="ltr">Five arrangements to compare with your own.</span></p></div>
+      <div class="sq-step" data-at="#claims" hidden><h2><span data-l="ar" lang="ar" dir="rtl">ما يدعيه الرسم</span><span data-l="en" lang="en" dir="ltr">What a drawing claims</span></h2><p><span data-l="ar" lang="ar" dir="rtl">افتح أي بند لترى الدليل الذي تطلبه وكيف يفشل الضابط عادة.</span><span data-l="en" lang="en" dir="ltr">Open a claim to see the evidence to ask for, and how the control usually fails.</span></p></div>
+      <div class="sq-step" data-at="#checks" hidden><h2><span data-l="ar" lang="ar" dir="rtl">قبل الاعتماد</span><span data-l="en" lang="en" dir="ltr">Before you sign</span></h2><p><span data-l="ar" lang="ar" dir="rtl">ضع علامة على السؤال حين يكون لجوابه مسؤول ودليل.</span><span data-l="en" lang="en" dir="ltr">Tick a question once its answer has an owner and evidence.</span></p></div>
+    </div>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>
+      <button type="button" class="sq-text" data-back><span data-l="ar" lang="ar" dir="rtl">السابق</span><span data-l="en" lang="en" dir="ltr">Back</span></button>
+      <button type="button" class="sq-text" data-end><span data-l="ar" lang="ar" dir="rtl">إنهاء الجولة</span><span data-l="en" lang="en" dir="ltr">End the tour</span></button>
+    </div>
+  </div>
+</dialog>
+<script src="about/guide.js" data-key="security-architecture-motion-lab-notice" defer></script>
+<!-- /guide -->
+</body>
 </html>
