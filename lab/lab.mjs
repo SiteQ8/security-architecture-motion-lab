@@ -167,7 +167,7 @@ $('questions').innerHTML = QUESTIONS.map(([t, q, a]) => `<tr><th scope="row">${e
 $('claims').innerHTML = CONTROLS.map((c) => `<details><summary><b>${esc(c.name)}</b><span>${esc(c.claim)}</span></summary><dl><div><dt>A pattern that holds</dt><dd>${esc(c.pattern)}</dd></div><div><dt>Evidence to ask for</dt><dd><ul>${c.evidence.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></dd></div><div><dt>How it usually fails</dt><dd>${esc(c.failure)}</dd></div></dl></details>`).join('');
 $('checks').innerHTML = STRIDE.map(([t, q, a]) => `<label><input type="checkbox"><b>${esc(t)}</b><span>${esc(q)}<small>${esc(a)}</small></span></label>`).join('');
 const boxes = [...$('checks').querySelectorAll('input')];
-const tally = () => { $('tally').textContent = `${boxes.filter((b) => b.checked).length} of ${boxes.length} have an owner and evidence`; };
+const tally = () => { const n = boxes.filter((b) => b.checked).length; $('tally').textContent = `${n} of ${boxes.length} ${n === 1 ? 'has' : 'have'} an owner and evidence`; };
 $('checks').addEventListener('change', tally);
 $('reset').onclick = () => { boxes.forEach((b) => { b.checked = false; }); tally(); };
 

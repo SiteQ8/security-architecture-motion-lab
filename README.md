@@ -97,7 +97,7 @@ The scenes are simplified and everything in them is made up. The review list hel
 
 Security Architecture Motion Lab is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Each step of a scene is one sentence. When a step needs more than that to be understood, the paragraph in the chapter needs work too, so both are written again together. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Each step of a scene is told in a sentence or two. When a step needs more than that to be understood, the paragraph in the chapter needs work too, so both are written again together. It adds:
 
 - A passkey sign-in and an administrator’s one hour of access, step by step, with what each side learns and what it never sees (chapter 6, Identity, Access and National Digital Identity)
 - The path of an encryption key from the key service to storage, and why stealing the storage is not enough (chapter 7, Cryptography and Trust Infrastructure)
@@ -120,7 +120,7 @@ The [About page](https://siteq8.github.io/security-architecture-motion-lab/about
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-كل خطوة في المشهد جملة واحدة، فإذا احتاجت إلى شرح أطول دل ذلك على أن الفقرة المقابلة لها في الفصل غير واضحة، فتكتبان من جديد.
+كل خطوة في المشهد جملة أو جملتان، فإذا احتاجت إلى شرح أطول دل ذلك على أن الفقرة المقابلة لها في الفصل غير واضحة، فتكتبان من جديد.
 
 - طريق مفتاح التشفير من خدمة المفاتيح إلى التخزين، ولماذا لا يكفي أن يسرق التخزين وحده (الفصل 5، التشفير)
 - الدخول بمفتاح المرور وصلاحية المدير المؤقتة خطوة بخطوة، وما يعرفه كل طرف وما لا يعرفه (الفصل 6، الهوية والمصادقة وإدارة الصلاحيات)
@@ -134,6 +134,6 @@ The [About page](https://siteq8.github.io/security-architecture-motion-lab/about
 </div>
 <!-- /about -->
 
-## License
+## Licence
 
 MIT. See [LICENSE](LICENSE).

@@ -54,7 +54,7 @@ h1 { font-size: clamp(1.75rem, 1.25rem + 1.6vw, 2.5rem); line-height: 1.22; lett
 .lead { color: var(--soft); line-height: 1.7; }
 
 /* ---------- the player ---------- */
-.player { display: grid; grid-template-columns: 268px minmax(0, 1fr); border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: clip; }
+.player { display: grid; grid-template-columns: 288px minmax(0, 1fr); border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: clip; }
 .menu { display: flex; flex-direction: column; border-right: 1px solid var(--line); }
 .menu button { flex: 1; padding: 8px 20px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; font-size: .9375rem; line-height: 1.4; }
 .menu button:first-child { border-top: 0; }

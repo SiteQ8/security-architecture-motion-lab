@@ -36,7 +36,7 @@ export const SCENES = [
     steps: [
       { from: 'attacker', to: 'web', kind: 'threat', tag: 'Exploit', text: 'The same attacker breaks into the same application.', state: { web: 'lost Taken over' } },
       { from: 'web', to: 'db', kind: 'threat', tag: 'Moves on', stop: .6, text: 'The database asks who is calling and what it may read. This was never allowed, so the request stops at the door.', state: { db: 'safe Not reached' } },
-      { from: 'web', to: 'api', kind: 'threat', tag: 'Moves on', stop: .6, text: 'The next door asks the same question. The break in stays where it happened.', state: { api: 'safe Not reached' } },
+      { from: 'web', to: 'api', kind: 'threat', tag: 'Moves on', stop: .6, text: 'The next door asks the same question. The break-in stays where it happened.', state: { api: 'safe Not reached' } },
     ],
     why: 'Zero trust gives no credit for being inside. Every request is checked for who sends it, from which device and for what.',
     points: [['Small segments', 'If one falls, the damage stops at its edge. The policy names each path that is allowed, and nothing else passes.'], ['A check every time', 'Identity, the state of the device and what is unusual about the request are weighed on each connection, not once in the morning.']],
@@ -57,7 +57,7 @@ export const SCENES = [
       { from: 'user', to: 'app', kind: 'request', tag: 'Token', text: 'The application checks the token and lets the employee in.', state: { app: 'safe Token accepted' } },
     ],
     why: 'Who is asking matters more than where they are. One place that proves it well is better than twenty that each keep a password.',
-    points: [['How it is attacked', 'Prompts sent again and again until someone says yes, or a page in the middle that passes the code along. A passkey resists both.'], ['Machines have identities too', 'A service that calls a service needs its own short lived credential, not a password shared by ten of them.']],
+    points: [['How it is attacked', 'Prompts sent again and again until someone says yes, or a page in the middle that passes the code along. A passkey resists both.'], ['Machines have identities too', 'A service that calls a service needs its own short-lived credential, not a password shared by ten of them.']],
   },
   {
     id: 'privileged-access', topic: 'Identity', name: 'An administrator, for one hour',
@@ -216,7 +216,7 @@ export const BLUEPRINTS = [
       { id: 'mesh', x: 386, y: 110, icon: 'net', label: 'Service mesh', note: 'mTLS and policy' }, { id: 'api', x: 584, y: 110, icon: 'server', label: 'API gateway', note: 'Checks each call' }, { id: 'events', x: 386, y: 330, icon: 'net', label: 'Event bus', note: 'Messages' }, { id: 'telemetry', x: 584, y: 330, icon: 'eye', label: 'Telemetry', note: 'SIEM' },
       { id: 'database', x: 825, y: 110, icon: 'data', label: 'Main data', note: 'Encrypted' }, { id: 'backup', x: 825, y: 230, icon: 'data', label: 'Backups', note: 'Cannot be changed' }, { id: 'kms', x: 825, y: 350, icon: 'key', label: 'Keys', note: 'In hardware' },
     ],
-    links: [['identity', 'mesh'], ['campus', 'mesh'], ['remote', 'mesh'], ['mesh', 'api'], ['api', 'database'], ['mesh', 'events'], ['api', 'telemetry', 'control'], ['database', 'backup', 'control'], ['kms', 'backup', 'control']],
+    links: [['campus', 'identity'], ['remote', 'identity', 'line', [-20, 230]], ['identity', 'mesh'], ['mesh', 'api'], ['api', 'database'], ['mesh', 'events'], ['api', 'telemetry', 'control'], ['database', 'backup', 'control'], ['kms', 'backup', 'control']],
   },
   {
     id: 'dmz', name: 'DMZ and perimeter', text: 'Traffic from the internet is scrubbed, filtered and passed through a reverse proxy before it meets an application. Nothing outside reaches the data store directly.',
@@ -230,11 +230,11 @@ export const BLUEPRINTS = [
     links: [['internet', 'ddos', 'threat'], ['ddos', 'waf'], ['waf', 'proxy'], ['proxy', 'api'], ['api', 'db'], ['waf', 'siem', 'control', [560, 350]], ['bastion', 'db', 'control']],
   },
   {
-    id: 'purdue', name: 'Industrial levels', text: 'A plant in the levels of the Purdue model, from the business at the top to the process at the bottom. Data leaves through a one way link, and nothing in the office talks to a controller.',
+    id: 'purdue', name: 'Industrial levels', text: 'A plant in the levels of the Purdue model, from the business on the left to the process on the right. Data leaves through a one-way link, and nothing in the office talks to a controller.',
     zones: [{ x: 20, y: 20, w: 200, h: 400, label: 'Levels 4 and 5' }, { x: 240, y: 20, w: 200, h: 400, label: 'Industrial DMZ' }, { x: 460, y: 20, w: 230, h: 400, label: 'Levels 2 and 3' }, { x: 710, y: 20, w: 230, h: 400, label: 'Levels 0 and 1' }],
     nodes: [
       { id: 'it', x: 120, y: 110, icon: 'server', label: 'Business', note: 'ERP and mail' }, { id: 'replica', x: 120, y: 310, icon: 'data', label: 'Copy of data', note: 'For reports' },
-      { id: 'otdmz', x: 340, y: 210, icon: 'net', label: 'One way link', note: 'Outward only' },
+      { id: 'otdmz', x: 340, y: 210, icon: 'net', label: 'One-way link', note: 'Outward only' },
       { id: 'historian', x: 575, y: 110, icon: 'data', label: 'Historian', note: 'Readings' }, { id: 'scada', x: 575, y: 310, icon: 'eye', label: 'SCADA', note: 'Supervises' },
       { id: 'plc', x: 825, y: 310, icon: 'server', label: 'Controllers', note: 'Allowed commands' }, { id: 'safety', x: 825, y: 110, icon: 'shield', label: 'Safety system', note: 'On its own wires' },
     ],
@@ -246,9 +246,9 @@ export const BLUEPRINTS = [
     nodes: [
       { id: 'directory', x: 140, y: 110, icon: 'person', label: 'Directory', note: 'Federated' }, { id: 'private', x: 140, y: 310, icon: 'server', label: 'Core systems', note: 'Kept inside' },
       { id: 'transit', x: 384, y: 310, icon: 'net', label: 'Transit hub', note: 'One way in' }, { id: 'workloads', x: 586, y: 310, icon: 'server', label: 'Workloads', note: 'A role for each' }, { id: 'kms', x: 586, y: 110, icon: 'key', label: 'Cloud keys', note: 'Held by you' }, { id: 'siem', x: 384, y: 110, icon: 'eye', label: 'Central SIEM', note: 'All sides' },
-      { id: 'cdn', x: 825, y: 310, icon: 'globe', label: 'CDN and WAF', note: 'Public side' }, { id: 'saas', x: 825, y: 110, icon: 'server', label: 'SaaS', note: 'Single sign on' },
+      { id: 'cdn', x: 825, y: 310, icon: 'globe', label: 'CDN and WAF', note: 'Public side' }, { id: 'saas', x: 825, y: 110, icon: 'server', label: 'SaaS', note: 'Single sign-on' },
     ],
-    links: [['private', 'transit'], ['transit', 'workloads'], ['cdn', 'workloads'], ['kms', 'workloads', 'control'], ['directory', 'siem', 'control'], ['transit', 'siem', 'control'], ['saas', 'kms', 'control']],
+    links: [['private', 'transit'], ['transit', 'workloads'], ['cdn', 'workloads'], ['kms', 'workloads', 'control'], ['directory', 'siem', 'control'], ['transit', 'siem', 'control'], ['saas', 'siem', 'control', [605, 240]]],
   },
   {
     id: 'segments', name: 'Zero trust segments', text: 'Every request passes a decision, wherever it comes from. One part decides, another enforces, and the most valuable data has a decision of its own.',
@@ -257,7 +257,7 @@ export const BLUEPRINTS = [
       { id: 'user', x: 122, y: 110, icon: 'person', label: 'Person', note: 'Proves identity' }, { id: 'device', x: 122, y: 310, icon: 'server', label: 'Device', note: 'Proves its state' },
       { id: 'pdp', x: 357, y: 110, icon: 'eye', label: 'Decision', note: 'Weighs the risk' }, { id: 'pep', x: 357, y: 310, icon: 'shield', label: 'Enforcement', note: 'Allows or denies' },
       { id: 'app', x: 597, y: 310, icon: 'server', label: 'Service', note: 'Short session' }, { id: 'mesh', x: 597, y: 110, icon: 'net', label: 'Mesh', note: 'mTLS' },
-      { id: 'data', x: 832, y: 110, icon: 'data', label: 'Sensitive data', note: 'Least privilege' }, { id: 'secrets', x: 832, y: 310, icon: 'key', label: 'Secrets', note: 'For a short time' },
+      { id: 'data', x: 832, y: 110, icon: 'data', label: 'Sensitive data', note: 'Its own decision' }, { id: 'secrets', x: 832, y: 310, icon: 'key', label: 'Secrets', note: 'For a short time' },
     ],
     links: [['user', 'pdp'], ['device', 'pep'], ['pdp', 'pep', 'control'], ['pep', 'app'], ['app', 'mesh'], ['mesh', 'data'], ['app', 'secrets', 'control']],
   },
@@ -270,7 +270,7 @@ export const QUESTIONS = [
   ['Workload', 'Can this run with fewer rights and less reach?', 'Where it was built, how it runs and whom it may call are links of one chain.'],
   ['Data', 'What is the life of this data, and where is it last exposed?', 'Classify before you encrypt, and make access, retention and deletion things you can test.'],
   ['Telemetry', 'Could a reviewer rebuild what happened from the records?', 'Keep the decision and its reasons, not only the volume of events, and guard the place they are kept.'],
-  ['Resilience', 'Which protections survive a failure, a break in or a mistake?', 'If availability and integrity matter, recovery is a security control.'],
+  ['Resilience', 'Which protections survive a failure, a break-in or a mistake?', 'If availability and integrity matter, recovery is a security control.'],
   ['Governance', 'Who accepts the risk that remains, and when is it looked at again?', 'Tie each decision to an owner, to its evidence and to what would reopen it.'],
 ];
 
