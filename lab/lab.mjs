@@ -7,7 +7,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 const byId = (sheet, id) => sheet.nodes.find((n) => n.id === id);
 const H = 58, WIDE = 960, HIGH = 440;
 const ICONS = {
-  attacker: '<path d="M12 3a7.500 7.500 0 0 1 7.500 7.500c0 2.600-1.200 4.400-3 5.600V19a1.500 1.500 0 0 1-1.500 1.500H9A1.500 1.500 0 0 1 7.500 19v-2.900c-1.800-1.200-3-3-3-5.600A7.500 7.500 0 0 1 12 3zM9 11h.01M15 11h.01M10.500 20.500v-2.500M13.500 20.500v-2.500"/>',
+  attacker: '<path d="M12 4L21 20H3zM12 10v5M12 16.800v1.200"/>',
   server: '<rect x="3.500" y="4" width="17" height="6.500" rx="1.500"/><rect x="3.500" y="13.500" width="17" height="6.500" rx="1.500"/><path d="M7 7.250h.01M7 16.750h.01M11 7.250h6M11 16.750h6"/>',
   data: '<ellipse cx="12" cy="5.800" rx="7.500" ry="2.800"/><path d="M4.500 5.800v12.400C4.500 19.700 7.900 21 12 21s7.500-1.300 7.500-2.800V5.800M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/>',
   person: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.5-4.300 3.200-6.500 7.500-6.500s7 2.200 7.500 6.500"/>',
@@ -21,35 +21,59 @@ const ICONS = {
 
 /* ---------- drawing ---------- */
 const pen = document.createElement('canvas').getContext('2d');
-const wide = (text, font) => { pen.font = font + ' Alexandria, system-ui, sans-serif'; return pen.measureText(text).width; };
+const wide = (text, font) => { pen.font = font + ' "Albert Sans", system-ui, sans-serif'; return pen.measureText(text).width; };
 const words = (state) => (state || '').slice(5);
 // a node is as wide as the longest thing it will ever say, so it never changes size
-const width = (n) => Math.max(116, Math.ceil(Math.max(wide(n.label, '600 14px'), ...(n.says || [n.note]).map((t) => wide(t || '', '400 12.5px')))) + 60);
+const width = (n) => Math.max(116, Math.ceil(Math.max(wide(n.label, '600 16px'), ...(n.says || [n.note]).map((t) => wide(t || '', '600 14.5px')))) + 60);
 
 function node(n, state) {
   const w = width(n), x = n.x - w / 2, y = n.y - H / 2, second = n.note || words(state);
-  return `<g class="node ${(state || '').slice(0, 4)}" data-id="${n.id}"><rect x="${x}" y="${y}" width="${w}" height="${H}" rx="6"/><g class="icon" transform="translate(${x + 13} ${n.y - 12})">${ICONS[n.icon]}</g>` +
+  return `<g class="node ${(state || '').slice(0, 4)}" data-id="${n.id}"><rect x="${x}" y="${y}" width="${w}" height="${H}"/><g class="icon" transform="translate(${x + 13} ${n.y - 12})">${ICONS[n.icon]}</g>` +
     `<text x="${x + 47}" y="${n.y + (second ? -3 : 5)}">${esc(n.label)}</text>${second ? `<text class="${n.note ? 'note' : 'word'}" x="${x + 47}" y="${n.y + 16}">${esc(second)}</text>` : ''}</g>`;
 }
-const zones = (list = []) => list.map((z) => `<g class="zone"><rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="6"/><text x="${z.x + 14}" y="${z.y + 24}">${esc(z.label)}</text></g>`).join('');
-const heads = (prefix, kinds) => `<defs>${kinds.map((k) => `<marker id="${prefix}-${k}" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="12" refX="11" refY="6" orient="auto"><path class="tip k-${k}" d="M0 0L13 6L0 12Z"/></marker>`).join('')}</defs>`;
-// where the line from one node towards a point leaves its box
-function rim(n, px, py, gap = 5) {
-  const dx = px - n.x, dy = py - n.y, k = Math.min(dx ? (width(n) / 2 + gap) / Math.abs(dx) : 9, dy ? (H / 2 + gap) / Math.abs(dy) : 9);
-  return [n.x + dx * k, n.y + dy * k];
+const zones = (list = []) => list.map((z) => `<g class="zone"><rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}"/><text x="${z.x + 14}" y="${z.y + 24}">${esc(z.label)}</text></g>`).join('');
+const heads = (prefix, kinds) => `<defs>${kinds.map((k) => `<marker id="${prefix}-${k}" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="11" refX="13" refY="5.5" orient="auto"><path class="tip k-${k}" d="M0 0L13 5.5L0 11Z"/></marker>`).join('')}</defs>`;
+// Lines run at right angles, and the lines that meet one side of a box share it out, so that none lies on another.
+// `via` is a point the middle of the line passes through: beside, above or below the two boxes, or between them.
+const joint = (a, b, via) => [a, b].sort() + '' + (via || '');
+function routes(sheet) {
+  const list = new Map(), ends = {}, half = (n) => width(n) / 2;
+  const add = (from, to, via) => { const k = joint(from, to, via); if (!list.has(k)) list.set(k, { a: byId(sheet, from), b: byId(sheet, to), via }); };
+  sheet.links.forEach(([from, to, , via]) => add(from, to, via)); (sheet.steps || []).forEach((s) => s.to && add(s.from, s.to, s.via));
+  for (const r of list.values()) {
+    const { a, b, via } = r, [l, m] = a.x < b.x ? [a, b] : [b, a], [t, u] = a.y < b.y ? [a, b] : [b, a], room = m.x - half(m) - l.x - half(l); let sides;
+    if (via && (via[1] < t.y - H / 2 || via[1] > u.y + H / 2)) { sides = via[1] < t.y ? 'tt' : 'bb'; r.y = via[1]; }
+    else if (via && (via[0] < Math.min(a.x - half(a), b.x - half(b)) || via[0] > Math.max(a.x + half(a), b.x + half(b)))) { sides = via[0] < l.x ? 'll' : 'rr'; r.x = via[0]; }
+    else if (room > (Math.abs(a.y - b.y) < H ? 0 : 36)) { sides = a === l ? 'rl' : 'lr'; r.x = via ? via[0] : l.x + half(l) + room / 2; }
+    else { sides = a === t ? 'bt' : 'tb'; r.y = (t.y + u.y) / 2; }
+    [[a, b], [b, a]].forEach(([n, o], i) => (ends[n.id + sides[i]] ||= []).push({ n, r, i, side: sides[i], key: 'lr'.includes(sides[i]) ? o.y : o.x }));
+  }
+  for (const e of Object.values(ends)) e.sort((p, q) => p.key - q.key).forEach(({ n, r, i, side }, k) => {
+    const o = (k - (e.length - 1) / 2) * 20, w = half(n) + 1, h = H / 2 + 1;
+    (r.ends ||= [])[i] = { at: side === 'l' ? [n.x - w, n.y + o] : side === 'r' ? [n.x + w, n.y + o] : [n.x + o, n.y + (side === 't' ? -h : h)], alone: e.length === 1 };
+  });
+  // one line that turns up and one that turns down leave a side by the same corner
+  for (const e of Object.values(ends)) { const [p, q] = e.map((o) => o.r); if (e.length === 2 && p.x && q.x && Math.abs(p.x - q.x) < 14) p.x = q.x = Math.round((p.x + q.x) / 2); }
+  for (const r of list.values()) {
+    const [p, q] = r.ends, v = r.x === undefined ? 0 : 1;
+    if (!r.via && Math.abs(p.at[v] - q.at[v]) < 24) { if (q.alone) q.at[v] = p.at[v]; else if (p.alone) p.at[v] = q.at[v]; }
+    r.points = p.at[v] === q.at[v] && !r.via ? [p.at, q.at] : v ? [p.at, [r.x, p.at[1]], [r.x, q.at[1]], q.at] : [p.at, [p.at[0], r.y], [q.at[0], r.y], q.at];
+  }
+  return list;
 }
-function line(a, b, via, shift = 0) {
-  if (via) return `M${rim(a, ...via)}Q${via} ${rim(b, ...via)}`;
-  const l = Math.hypot(b.x - a.x, b.y - a.y), nx = -(b.y - a.y) / l * shift, ny = (b.x - a.x) / l * shift, p = rim(a, b.x, b.y), q = rim(b, a.x, a.y);
-  return `M${p[0] + nx} ${p[1] + ny}L${q[0] + nx} ${q[1] + ny}`;
+const ROUTES = new Map();
+function line(sheet, from, to, via, shift = 0) {
+  if (!ROUTES.has(sheet)) ROUTES.set(sheet, routes(sheet));
+  const r = ROUTES.get(sheet).get(joint(from, to, via)), points = r.a.id === from ? r.points : [...r.points].reverse(), v = r.x === undefined ? 0 : 1;
+  return 'M' + points.map((p) => (v ? `${p[0]} ${p[1] + shift}` : `${p[0] + shift} ${p[1]}`)).join('L');
 }
 function measure(d) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); return p; }
 
 /* ---------- the player ---------- */
 const svg = $('scene'), stage = $('stage'), TRAVEL = 1300;
 let scene, at = 0, playing = !still.matches, moving = playing, clock = 0, last = 0, rest = 0, trip = null;
-const path = (t) => line(byId(scene, t.from), byId(scene, t.to), t.via);
-const pair = (t) => [t.from, t.to].sort() + '' + (t.via || '');
+const path = (t) => line(scene, t.from, t.to, t.via);
+const pair = (t) => joint(t.from, t.to, t.via);
 
 function stateAfter(count) {
   const st = Object.fromEntries(scene.nodes.filter((n) => n.state).map((n) => [n.id, n.state]));
@@ -57,10 +81,10 @@ function stateAfter(count) {
   return st;
 }
 const trail = (t, id = '') => `<path class="trail k-${t.kind}" ${id} d="${path(t)}" pathLength="1" ${t.stop ? `stroke-dasharray="${t.stop} 2"` : `marker-end="url(#tip-${t.kind})"`}/>`;
-// the mark across a line where a request was refused
+// where a request was refused: its line ends in an arrowhead, and a bar stands across the way
 function barrier(t) {
-  const p = measure(path(t)), l = p.getTotalLength(), a = p.getPointAtLength(l * t.stop), b = p.getPointAtLength(l * t.stop + 1), ux = b.x - a.x, uy = b.y - a.y, x = a.x + ux * 14, y = a.y + uy * 14;
-  return `<path class="barrier" d="M${x + uy * 19} ${y - ux * 19}L${x - uy * 19} ${y + ux * 19}"/>`;
+  const p = measure(path(t)), l = p.getTotalLength(), a = p.getPointAtLength(l * t.stop), b = p.getPointAtLength(l * t.stop + 1), ux = b.x - a.x, uy = b.y - a.y, at = (d, side) => `${a.x + ux * d - uy * side} ${a.y + uy * d + ux * side}`;
+  return `<path class="tip k-${t.kind}" d="M${at(12, 0)}L${at(-1, 5.5)}L${at(-1, -5.5)}Z"/><path class="barrier" d="M${at(16, -13)}L${at(16, 13)}"/>`;
 }
 // everything that has happened before step i, then the step itself, ready to run or finished
 function paint(i, done) {
@@ -68,7 +92,7 @@ function paint(i, done) {
   before.forEach((t) => { if (t.to) latest[pair(t)] = t; });
   if (s.to) delete latest[pair(s)];
   svg.innerHTML = heads('tip', ['request', 'data', 'control', 'threat']) + zones(scene.zones) +
-    scene.links.map(([a, b]) => `<path class="link" d="${line(byId(scene, a), byId(scene, b))}"/>`).join('') +
+    scene.links.map(([a, b]) => `<path class="link" d="${line(scene, a, b)}"/>`).join('') +
     Object.values(latest).map((t) => trail(t) + (t.stop ? barrier(t) : '')).join('') + (s.to ? trail(s, 'id="now"') : '') + (done && s.stop ? barrier(s) : '') +
     scene.nodes.map((n) => node(n, st[n.id])).join('') + '<g class="token"></g>';
   trip = null;
@@ -79,7 +103,7 @@ function paint(i, done) {
 function seat(s, w) {
   const mine = s.to ? pair(s) : '', from = byId(scene, s.from);
   const solid = scene.nodes.map((n) => [n.x - width(n) / 2 - 6, n.y - H / 2 - 6, n.x + width(n) / 2 + 6, n.y + H / 2 + 6]);
-  const frames = (scene.zones || []).flatMap((z) => [[z.x, z.y, z.x, z.y + z.h], [z.x + z.w, z.y, z.x + z.w, z.y + z.h], [z.x, z.y, z.x + z.w, z.y], [z.x, z.y + z.h, z.x + z.w, z.y + z.h], [z.x + 8, z.y + 8, z.x + 20 + wide(z.label, '400 13px'), z.y + 32]]);
+  const frames = (scene.zones || []).flatMap((z) => [[z.x, z.y, z.x, z.y + z.h], [z.x + z.w, z.y, z.x + z.w, z.y + z.h], [z.x, z.y, z.x + z.w, z.y], [z.x, z.y + z.h, z.x + z.w, z.y + z.h], [z.x + 8, z.y + 8, z.x + 20 + wide(z.label, '400 15px'), z.y + 32]]);
   const lines = scene.links.map(([a, b]) => ({ from: a, to: b })).concat(scene.steps.slice(0, at)).filter((t) => t.to && pair(t) !== mine).flatMap((t) => {
     const p = measure(path(t)), l = p.getTotalLength();
     return Array.from({ length: 41 }, (_, i) => { const q = p.getPointAtLength(l * i / 40); return [q.x - 3, q.y - 3, q.x + 3, q.y + 3]; });
@@ -97,7 +121,7 @@ function seat(s, w) {
   return [(from.x + to.x) / 2, Math.min(from.y, to.y) - H / 2 - 22];
 }
 function move(f) {
-  const s = scene.steps[at], tag = f >= 1 && s.stop ? 'Stopped' : s.tag, w = wide(tag, '600 13px') + 20, e = f * f * (3 - 2 * f), g = svg.querySelector('.token');
+  const s = scene.steps[at], tag = f >= 1 && s.stop ? 'Stopped' : s.tag, w = wide(tag, '600 15px') + 20, e = f * f * (3 - 2 * f), g = svg.querySelector('.token');
   if (!trip || !trip.seat || trip.tag !== tag) { const place = seat(s, w); if (trip) Object.assign(trip, { seat: place, tag }); g.dataset.x = place[0]; g.dataset.y = place[1]; }
   const x = +g.dataset.x, y = +g.dataset.y; let dot = null;
   if (trip) {
@@ -105,7 +129,7 @@ function move(f) {
     trip.p.setAttribute('stroke-dasharray', `${Math.max(.001, trip.end * e)} 2`); trip.p.style.markerEnd = f >= 1 ? '' : 'none';
   }
   g.setAttribute('class', 'token k-' + s.kind);
-  g.innerHTML = (dot && f < 1 ? `<circle cx="${dot.x}" cy="${dot.y}" r="9"/>` : '') + `<rect x="${x - w / 2}" y="${y - 13}" width="${w}" height="26" rx="5"/><text x="${x - w / 2 + 10}" y="${y + 5}">${esc(tag)}</text>`;
+  g.innerHTML = (dot && f < 1 ? `<circle cx="${dot.x}" cy="${dot.y}" r="6.5"/>` : '') + `<rect x="${x - w / 2}" y="${y - 13}" width="${w}" height="26"/><text x="${x - w / 2 + 10}" y="${y + 5}">${esc(tag)}</text>`;
   if (stage.scrollWidth > stage.clientWidth + 2) stage.scrollLeft = (dot ? (dot.x + x) / 2 : x) * stage.scrollWidth / WIDE - stage.clientWidth / 2;
 }
 function settle() { const s = scene.steps[at]; clock = Math.max(clock, TRAVEL); if (s.state || s.stop) paint(at, true); else move(1); label(); }
@@ -156,7 +180,7 @@ function plan(id) {
   document.querySelectorAll('#plan-list button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.id === id)));
   $('plan-text').textContent = b.text; $('plan').setAttribute('aria-label', b.name + '. ' + b.text);
   $('plan').innerHTML = heads('p', ['line', 'control', 'threat']) + zones(b.zones) +
-    b.links.map(([f, t, k = 'line', via]) => `<path class="wire k-${k}" d="${line(byId(b, f), byId(b, t), via, both.has(t + '>' + f) ? 8 : 0)}" marker-end="url(#p-${k})"/>`).join('') + b.nodes.map((n) => node(n)).join('');
+    b.links.map(([f, t, k = 'line', via]) => `<path class="wire k-${k}" d="${line(b, f, t, via, both.has(t + '>' + f) ? (f < t ? 9 : -9) : 0)}" marker-end="url(#p-${k})"/>`).join('') + b.nodes.map((n) => node(n)).join('');
 }
 $('plan-list').innerHTML = BLUEPRINTS.map((b) => `<button type="button" data-id="${b.id}">${esc(b.name)}</button>`).join('');
 $('plan-list').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) plan(b.dataset.id); });
@@ -181,5 +205,5 @@ function wanted() {
 }
 tally(); plan(BLUEPRINTS[0].id); open((wanted() || SCENES[0]).id, playing);
 addEventListener('hashchange', () => { const s = wanted(); if (s) { open(s.id, !still.matches); $('player').scrollIntoView({ block: 'center' }); } });
-if (document.fonts) document.fonts.ready.then(() => { paint(at, clock >= TRAVEL); plan(document.querySelector('#plan-list [aria-pressed=true]').dataset.id); });
+if (document.fonts) document.fonts.ready.then(() => { ROUTES.clear(); paint(at, clock >= TRAVEL); plan(document.querySelector('#plan-list [aria-pressed=true]').dataset.id); });
 requestAnimationFrame(tick);

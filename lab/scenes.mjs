@@ -1,7 +1,7 @@
 // What the lab plays and draws. Everything stands on a sheet 960 wide and 440 high, and a node is placed by its middle.
 //
 // A step sends something from one node to another. `kind` is what travels: a request, data, a control or a threat.
-// `stop` ends the trip part of the way, where something refuses it. A step without `to` is a check inside one node.
+// `stop` ends the trip part of the way, where something refuses it: at the edge of the zone it wanted to enter. A step without `to` is a check inside one node.
 // `state` is what becomes of the nodes after the step: `lost` or `safe`, and then the words the node shows.
 
 export const SCENES = [
@@ -17,11 +17,11 @@ export const SCENES = [
     links: [['attacker', 'web'], ['web', 'db'], ['web', 'api']],
     steps: [
       { from: 'attacker', to: 'web', kind: 'threat', tag: 'Exploit', text: 'An attacker breaks into the web application.', state: { web: 'lost Taken over' } },
-      { from: 'web', to: 'db', kind: 'threat', tag: 'Moves on', text: 'Nothing stands between it and the database, so the attacker walks on.', state: { db: 'lost Taken over' } },
+      { from: 'web', to: 'db', kind: 'threat', tag: 'Moves on', text: 'Nothing stands between it and the database, so the attacker takes that as well.', state: { db: 'lost Taken over' } },
       { from: 'web', to: 'api', kind: 'threat', tag: 'Moves on', text: 'The internal API trusts whatever comes from inside. One weak application has cost the whole network.', state: { api: 'lost Taken over' } },
     ],
-    why: 'For years a request was trusted because of where it came from. Inside the wall meant safe, so whoever got over the wall once could go anywhere.',
-    points: [['What to look for', 'A rule that allows the whole internal range, and services that ask no questions of a caller from inside.'], ['What changes it', 'Small segments with a door at each, and a check at every door. The next scene is the same network, rebuilt that way.']],
+    why: 'For years a request was trusted because of where it came from. Inside the network meant safe, so whoever got in once could go anywhere.',
+    points: [['What to look for', 'A rule that allows the whole internal range, and services that ask no questions of a caller from inside.'], ['What changes it', 'Small segments, and a check on every request that enters one. The next scene is the same network, rebuilt that way.']],
   },
   {
     id: 'zero-trust', topic: 'Zero trust', name: 'The same network, rebuilt',
@@ -35,8 +35,8 @@ export const SCENES = [
     links: [['attacker', 'web'], ['web', 'db'], ['web', 'api']],
     steps: [
       { from: 'attacker', to: 'web', kind: 'threat', tag: 'Exploit', text: 'The same attacker breaks into the same application.', state: { web: 'lost Taken over' } },
-      { from: 'web', to: 'db', kind: 'threat', tag: 'Moves on', stop: .6, text: 'The database asks who is calling and what it may read. This was never allowed, so the request stops at the door.', state: { db: 'safe Not reached' } },
-      { from: 'web', to: 'api', kind: 'threat', tag: 'Moves on', stop: .6, text: 'The next door asks the same question. The break-in stays where it happened.', state: { api: 'safe Not reached' } },
+      { from: 'web', to: 'db', kind: 'threat', tag: 'Moves on', stop: .835, text: 'The data segment asks who is calling and what it may read. This was never allowed, so the request is refused.', state: { db: 'safe Not reached' } },
+      { from: 'web', to: 'api', kind: 'threat', tag: 'Moves on', stop: .84, text: 'The internal segment asks the same question. The break-in stays where it happened.', state: { api: 'safe Not reached' } },
     ],
     why: 'Zero trust gives no credit for being inside. Every request is checked for who sends it, from which device and for what.',
     points: [['Small segments', 'If one falls, the damage stops at its edge. The policy names each path that is allowed, and nothing else passes.'], ['A check every time', 'Identity, the state of the device and what is unusual about the request are weighed on each connection, not once in the morning.']],
@@ -75,7 +75,7 @@ export const SCENES = [
       { from: 'vault', to: 'prod', kind: 'control', tag: 'Closed', text: 'When the hour is over the access is over. Nothing is left to steal tomorrow.', state: { prod: 'safe Closed again' } },
     ],
     why: 'The accounts that can do everything are the ones an attacker wants. The fewer that stand open, the less there is to take.',
-    points: [['Least privilege', 'Only the rights the task needs, and only while it lasts.'], ['A door for emergencies', 'Keep one account for the day the vault itself is down, sealed, and with an alert when it is used.']],
+    points: [['Least privilege', 'Only the rights the task needs, and only while it lasts.'], ['For emergencies', 'Keep one sealed account for the day the vault itself is down, with an alert when it is used.']],
   },
   {
     id: 'edge', topic: 'Network', name: 'Stopped at the edge',
@@ -89,7 +89,7 @@ export const SCENES = [
     links: [['user', 'waf'], ['bots', 'waf'], ['waf', 'origin']],
     steps: [
       { from: 'user', to: 'waf', kind: 'request', tag: 'GET /', text: 'A customer asks for a page.' },
-      { from: 'bots', to: 'waf', kind: 'threat', tag: 'SQL injection', stop: .72, text: 'A bot sends an injection to the same address. The edge drops it far from the origin.', state: { waf: 'safe Drops it' } },
+      { from: 'bots', to: 'waf', kind: 'threat', tag: 'SQL injection', stop: .843, text: 'A bot sends an injection to the same address. The edge drops it far from the origin.', state: { waf: 'safe Drops it' } },
       { from: 'waf', to: 'origin', kind: 'request', tag: 'Clean request', text: 'Only the clean request goes on.', state: { origin: 'safe Never saw it' } },
     ],
     why: 'The cheapest place to stop bad traffic is the furthest from what it wants. The origin should not even see it.',
@@ -124,7 +124,7 @@ export const SCENES = [
     steps: [
       { from: 'attacker', to: 'api', kind: 'threat', tag: "' OR 1=1 --", text: 'The attacker types a piece of a query into a form.', state: { api: 'lost Fooled' } },
       { from: 'api', to: 'db', kind: 'threat', tag: 'SELECT all', text: 'The API pastes it into its own query, and the database runs the two as one.', state: { db: 'lost Exposed' } },
-      { from: 'db', to: 'attacker', kind: 'threat', tag: 'Every record', via: [480, 420], text: 'Every record comes back.' },
+      { from: 'db', to: 'attacker', kind: 'threat', tag: 'Every record', via: [480, 300], text: 'Every record comes back.' },
     ],
     why: 'The database cannot tell what a person typed from what the programmer wrote, once the two are one string.',
     points: [['The fix', 'Parameterized queries. What people type travels beside the query and never becomes part of it.'], ['The same mistake elsewhere', 'What is shown on a page needs the same care: encode it for where it lands, or a comment turns into a script.']],
@@ -139,12 +139,12 @@ export const SCENES = [
     links: [['user', 'api'], ['api', 'data']],
     steps: [
       { from: 'user', to: 'api', kind: 'request', tag: '/users/5', text: 'User 5 asks for their own record.' },
-      { from: 'data', to: 'user', kind: 'data', tag: 'Record 5', via: [480, 20], text: 'They get it, as they should.' },
+      { from: 'data', to: 'user', kind: 'data', tag: 'Record 5', via: [480, 100], text: 'They get it, as they should.' },
       { from: 'user', to: 'api', kind: 'threat', tag: '/users/99', text: 'Then they change the number in the address.', state: { api: 'lost Does not ask' } },
-      { from: 'data', to: 'user', kind: 'threat', tag: 'Record 99', via: [480, 420], text: 'The API checked that they are signed in, and not that the record is theirs. They read the data of someone else.', state: { data: 'lost Exposed' } },
+      { from: 'data', to: 'user', kind: 'threat', tag: 'Record 99', via: [480, 340], text: 'The API checked that they are signed in, and not that the record is theirs. They read the data of someone else.', state: { data: 'lost Exposed' } },
     ],
     why: 'This is broken object level authorization, the first item in the OWASP list for APIs. No tool is needed to exploit it, only curiosity.',
-    points: [['The fix', 'On every request, ask whether this caller owns this object. A check at the door of the API is not enough.'], ['How to find it', 'Two test users and one address. If the second can open the first one’s record, so can everyone.']],
+    points: [['The fix', 'On every request, ask whether this caller owns this object. Checking the sign-in alone is not enough.'], ['How to find it', 'Two test users and one address. If the second can open the first one’s record, so can everyone.']],
   },
   {
     id: 'envelope', topic: 'Data', name: 'A key inside an envelope',
@@ -174,11 +174,11 @@ export const SCENES = [
     zones: [{ x: 20, y: 20, w: 920, h: 400, label: 'Kubernetes cluster' }, { x: 80, y: 180, w: 280, h: 210, label: 'Namespace: frontend' }, { x: 620, y: 140, w: 280, h: 260, label: 'Namespace: backend' }],
     links: [['web', 'kube'], ['web', 'api'], ['web', 'db']],
     steps: [
-      { from: 'web', to: 'kube', kind: 'threat', tag: 'Pod token', stop: .62, text: 'An attacker who holds the web pod uses its token to ask the cluster for more. Its role allows nothing, so the answer is no.', state: { kube: 'safe Said no' } },
-      { from: 'web', to: 'db', kind: 'threat', tag: 'Straight to the data', stop: .5, text: 'They try the database directly. A network policy lets the API pod in and nobody else.', state: { db: 'safe Not reached' } },
+      { from: 'web', to: 'kube', kind: 'threat', tag: 'Pod token', stop: .923, text: 'An attacker who holds the web pod uses its token to ask the cluster for more. Its role allows nothing, so the answer is no.', state: { kube: 'safe Said no' } },
+      { from: 'web', to: 'db', kind: 'threat', tag: 'Straight to the data', stop: .825, text: 'They try the database directly. A network policy lets the API pod in and nobody else.', state: { db: 'safe Not reached' } },
       { from: 'web', to: 'api', kind: 'data', tag: 'Allowed', text: 'The one path the web pod needs still works.', state: { api: 'safe Allowed' } },
     ],
-    why: 'In the cloud the provider guards the building and you guard your rooms. Roles, network rules and what runs in a container are yours.',
+    why: 'In the cloud the provider secures the platform and you secure what you put on it. Roles, network rules and what runs in a container are yours.',
     points: [['Deny between namespaces', 'A new cluster lets every pod talk to every other. The first policy to write is the one that says no.'], ['Take the token away', 'A pod that never calls the cluster does not need a token mounted in it.']],
   },
   {
@@ -212,11 +212,11 @@ export const BLUEPRINTS = [
     id: 'enterprise', name: 'Enterprise core', text: 'Staff, remote users and partners come in through one identity edge. Applications talk through a mesh and a gateway, and the data stands apart with its backups and its keys.',
     zones: [{ x: 20, y: 20, w: 240, h: 400, label: 'Users' }, { x: 290, y: 20, w: 390, h: 400, label: 'Applications' }, { x: 710, y: 20, w: 230, h: 400, label: 'Data' }],
     nodes: [
-      { id: 'identity', x: 140, y: 110, icon: 'key', label: 'Identity edge', note: 'OIDC, second factor' }, { id: 'campus', x: 140, y: 230, icon: 'net', label: 'Office network', note: '802.1X' }, { id: 'remote', x: 140, y: 350, icon: 'globe', label: 'Remote access', note: 'Through a gateway' },
+      { id: 'identity', x: 150, y: 110, icon: 'key', label: 'Identity edge', note: 'OIDC, second factor' }, { id: 'campus', x: 150, y: 230, icon: 'net', label: 'Office network', note: '802.1X' }, { id: 'remote', x: 150, y: 350, icon: 'globe', label: 'Remote access', note: 'Through a gateway' },
       { id: 'mesh', x: 386, y: 110, icon: 'net', label: 'Service mesh', note: 'mTLS and policy' }, { id: 'api', x: 584, y: 110, icon: 'server', label: 'API gateway', note: 'Checks each call' }, { id: 'events', x: 386, y: 330, icon: 'net', label: 'Event bus', note: 'Messages' }, { id: 'telemetry', x: 584, y: 330, icon: 'eye', label: 'Telemetry', note: 'SIEM' },
       { id: 'database', x: 825, y: 110, icon: 'data', label: 'Main data', note: 'Encrypted' }, { id: 'backup', x: 825, y: 230, icon: 'data', label: 'Backups', note: 'Cannot be changed' }, { id: 'kms', x: 825, y: 350, icon: 'key', label: 'Keys', note: 'In hardware' },
     ],
-    links: [['campus', 'identity'], ['remote', 'identity', 'line', [-20, 230]], ['identity', 'mesh'], ['mesh', 'api'], ['api', 'database'], ['mesh', 'events'], ['api', 'telemetry', 'control'], ['database', 'backup', 'control'], ['kms', 'backup', 'control']],
+    links: [['campus', 'identity'], ['remote', 'identity', 'line', [34, 230]], ['identity', 'mesh'], ['mesh', 'api'], ['api', 'database'], ['mesh', 'events'], ['api', 'telemetry', 'control'], ['database', 'backup', 'control'], ['kms', 'backup', 'control']],
   },
   {
     id: 'dmz', name: 'DMZ and perimeter', text: 'Traffic from the internet is scrubbed, filtered and passed through a reverse proxy before it meets an application. Nothing outside reaches the data store directly.',
@@ -227,7 +227,7 @@ export const BLUEPRINTS = [
       { id: 'api', x: 597, y: 110, icon: 'server', label: 'Private API', note: 'Asks for rights' }, { id: 'bastion', x: 597, y: 230, icon: 'key', label: 'Bastion', note: 'For administrators' },
       { id: 'db', x: 832, y: 110, icon: 'data', label: 'Data store', note: 'Denies by default' }, { id: 'siem', x: 832, y: 350, icon: 'eye', label: 'Telemetry', note: 'From the edge' },
     ],
-    links: [['internet', 'ddos', 'threat'], ['ddos', 'waf'], ['waf', 'proxy'], ['proxy', 'api'], ['api', 'db'], ['waf', 'siem', 'control', [560, 350]], ['bastion', 'db', 'control']],
+    links: [['internet', 'ddos', 'threat'], ['ddos', 'waf'], ['waf', 'proxy'], ['proxy', 'api'], ['api', 'db'], ['waf', 'siem', 'control', [480, 350]], ['bastion', 'db', 'control']],
   },
   {
     id: 'purdue', name: 'Industrial levels', text: 'A plant in the levels of the Purdue model, from the business on the left to the process on the right. Data leaves through a one-way link, and nothing in the office talks to a controller.',
@@ -248,7 +248,7 @@ export const BLUEPRINTS = [
       { id: 'transit', x: 384, y: 310, icon: 'net', label: 'Transit hub', note: 'One way in' }, { id: 'workloads', x: 586, y: 310, icon: 'server', label: 'Workloads', note: 'A role for each' }, { id: 'kms', x: 586, y: 110, icon: 'key', label: 'Cloud keys', note: 'Held by you' }, { id: 'siem', x: 384, y: 110, icon: 'eye', label: 'Central SIEM', note: 'All sides' },
       { id: 'cdn', x: 825, y: 310, icon: 'globe', label: 'CDN and WAF', note: 'Public side' }, { id: 'saas', x: 825, y: 110, icon: 'server', label: 'SaaS', note: 'Single sign-on' },
     ],
-    links: [['private', 'transit'], ['transit', 'workloads'], ['cdn', 'workloads'], ['kms', 'workloads', 'control'], ['directory', 'siem', 'control'], ['transit', 'siem', 'control'], ['saas', 'siem', 'control', [605, 240]]],
+    links: [['private', 'transit'], ['transit', 'workloads'], ['cdn', 'workloads'], ['kms', 'workloads', 'control'], ['directory', 'siem', 'control'], ['transit', 'siem', 'control'], ['saas', 'siem', 'control', [605, 60]]],
   },
   {
     id: 'segments', name: 'Zero trust segments', text: 'Every request passes a decision, wherever it comes from. One part decides, another enforces, and the most valuable data has a decision of its own.',

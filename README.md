@@ -1,19 +1,14 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="about/logo-dark.svg">
-    <img src="about/logo.svg" height="84" alt="Security Architecture Motion Lab">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="about/mark.svg" width="36" height="36" alt="" align="center"> Security Architecture Motion Lab
 
-# Security Architecture Motion Lab
+<!-- film -->
+![Ten seconds of the lab: an attacker takes a web application in a flat network, then the database and the internal API. In the same network, divided, both segments refuse the same attempts](about/flow.gif)
+
+Watch an attack reach each boundary, and what stops it.
+
+**[Open it](https://siteq8.github.io/security-architecture-motion-lab/)** | [How it works](https://siteq8.github.io/security-architecture-motion-lab/about/) | [بالعربية](#بالعربية)
+<!-- /film -->
 
 Eleven short scenes that show what happens at a trust boundary. A request, a token or an attack sets off, reaches a control, and is let through or stopped, one step at a time. It is made for teaching a team, and for explaining a design to people who do not read drawings for a living.
-
-Open it at **https://siteq8.github.io/security-architecture-motion-lab/**
-
-![The second scene: an attacker holds the web application, and the requests to the database and the internal API are stopped at the edge of their segments](screenshot.png)
 
 ## The scenes
 
@@ -59,9 +54,9 @@ Then open `http://localhost:8000`.
 Every word and every position is in [`lab/scenes.mjs`](lab/scenes.mjs). A step looks like this:
 
 ```js
-{ from: 'web', to: 'db', kind: 'threat', tag: 'Moves on', stop: .6,
-  text: 'The database asks who is calling and what it may read. This was never allowed, so the request stops at the door.',
-  state: { db: 'safe Not reached' } }
+{ from: 'web', to: 'api', kind: 'threat', tag: 'Moves on', stop: .84,
+  text: 'The internal segment asks the same question. The break-in stays where it happened.',
+  state: { api: 'safe Not reached' } }
 ```
 
 `kind` gives the colour, `stop` ends the trip part of the way, and `state` is what the node shows afterwards. The sheet is 960 wide and 440 high, and a node is placed by its middle. `node --test` checks that every step joins nodes that exist, that nothing leaves the sheet, and that the numbers in the headings are still right.
@@ -91,43 +86,31 @@ The scenes are simplified and everything in them is made up. The review list hel
 | To write a design as text and learn where it is weak | [Mimar](https://github.com/SiteQ8/Mimar) |
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-Security Architecture Motion Lab is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+The network chapter of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), keeps workloads apart so that a web server that has been broken into cannot reach a database behind it. The first two scenes are that idea drawn.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Each step of a scene is told in a sentence or two. When a step needs more than that to be understood, the paragraph in the chapter needs work too, so both are written again together. It adds:
-
-- A passkey sign-in and an administrator’s one hour of access, step by step, with what each side learns and what it never sees (chapter 6, Identity, Access and National Digital Identity)
-- The path of an encryption key from the key service to storage, and why stealing the storage is not enough (chapter 7, Cryptography and Trust Infrastructure)
-- An SQL injection and a changed record number, and the point where the server should have asked (chapter 9, Application Security and Open Banking)
-- One network drawn flat and then in segments: the attacker takes the same application in both, and moves on only in the first (chapter 12, Zero Trust Architecture)
-
-The [About page](https://siteq8.github.io/security-architecture-motion-lab/about/) shows where each of these lands in the book.
+Security Architecture Motion Lab is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+شاهد الهجوم وهو يبلغ كل حاجز، وما الذي يوقفه.
 
-أحد عشر مشهدا متحركا لمن يشرح المعمارية الأمنية أو يتعلمها، يرى فيها ما يحدث لطلب أو لهجوم حين يصل إلى حد من حدود الثقة، وتليها خمسة مخططات مرجعية وقائمة لمراجعة التصميم.
+**[افتحها](https://siteq8.github.io/security-architecture-motion-lab/)** | [شرحها](https://siteq8.github.io/security-architecture-motion-lab/about/ar/)
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+في فصل أمن الشبكات من كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) أن أخطر أوضاع الشبكة أن تكون مسطحة يصل فيها أي جهاز إلى أي جهاز آخر، والمشهدان الأولان هما هذه الفقرة مرسومة.
 
-كل خطوة في المشهد جملة أو جملتان، فإذا احتاجت إلى شرح أطول دل ذلك على أن الفقرة المقابلة لها في الفصل غير واضحة، فتكتبان من جديد.
-
-- طريق مفتاح التشفير من خدمة المفاتيح إلى التخزين، ولماذا لا يكفي أن يسرق التخزين وحده (الفصل 5، التشفير)
-- الدخول بمفتاح المرور وصلاحية المدير المؤقتة خطوة بخطوة، وما يعرفه كل طرف وما لا يعرفه (الفصل 6، الهوية والمصادقة وإدارة الصلاحيات)
-- الحقن وتغيير رقم السجل في الطلب، والموضع الذي كان على الخادم أن يتحقق فيه (الفصل 9، أمن التطبيقات والتطوير الآمن)
-- شبكة بلا تقسيم ثم الشبكة نفسها بعد تقسيمها، يخترق المهاجم التطبيق في الحالين ولا تنجح الحركة الجانبية إلا في الأولى (الفصل 13، المعمارية الأمنية)
-
-في [صفحة عن الأداة](https://siteq8.github.io/security-architecture-motion-lab/about/ar/) موضع كل إضافة من فصول الكتاب.
+&rlm;Security Architecture Motion Lab من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 
